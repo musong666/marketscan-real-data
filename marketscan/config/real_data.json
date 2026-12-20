@@ -1,0 +1,21 @@
+{
+  "$schema": "real-data-config/1.0",
+  "note": "真实合约行情数据集清单：云端采集器（GitHub Actions / 海外机）按 pool 抓 GeckoTerminal 公开 1H OHLCV 并累积写入 datasets/<id>.csv；本机用 tools/pull_dataset.py 经 api.github.com 拉回。只读公开行情，不接交易接口、不接触账户/密钥。",
+  "datasets": [
+    {
+      "id": "MARVIN_BSC_1H",
+      "label": "Marvin The Martian / SPCXB（PancakeSwap 主池）1H",
+      "network": "bsc",
+      "pool": "0x6b3551581021ADd54492c680b72916d4bF42C59a",
+      "timeframe": "hour",
+      "currency": "usd",
+      "source": "geckoterminal",
+      "note": "BEP-20 税币（FlapTaxTokenV3），主池对手币为 SPCXB；真实买卖成本远高于原型默认成本模型。"
+    }
+  ],
+  "github": {
+    "repo": "musong666/marketscan-real-data",
+    "branch": "main",
+    "path": "datasets"
+  }
+}
