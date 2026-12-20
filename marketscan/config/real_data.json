@@ -10,7 +10,24 @@
       "timeframe": "hour",
       "currency": "usd",
       "source": "geckoterminal",
-      "note": "BEP-20 税币（FlapTaxTokenV3），主池对手币为 SPCXB；真实买卖成本远高于原型默认成本模型。"
+      "note": "BEP-20 税币（FlapTaxTokenV3），主池对手币为 SPCXB；真实买卖成本远高于原型默认成本模型。",
+      "costs": {
+        "fee_rate": 0.0025,
+        "slippage_rate": 0.0002,
+        "funding_rate_8h": 0.0,
+        "tax_buy_rate": 0.01,
+        "tax_sell_rate": 0.01,
+        "pool_liquidity_usd": 47364.91
+      },
+      "costs_basis": "税率：链上只读 eth_call 查 buyTaxRate()/sellTaxRate() 均为 100（bps）= 各 1.00%（2026-12-20，块高约 0x85dc089）；池：PancakeSwap V2（factory 0xca143ce32fe78f1f7019d7d551a6402fc5350c73），swap 费 0.25%/边；池流动性 $47,364.91（DexScreener 主池，2026-12-20）；现货池无永续资金费。",
+      "symbol": "MARVIN",
+      "token_address": "0x83f0653b69069db15dff55cf2598b08021487777",
+      "dex": "pancakeswap_v2",
+      "liquidity_usd": 47364.91,
+      "volume_24h_usd": 803574,
+      "age_days": 11,
+      "tax_buy": 0.01,
+      "tax_sell": 0.01
     }
   ],
   "github": {
