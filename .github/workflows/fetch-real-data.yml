@@ -37,8 +37,8 @@ jobs:
       - name: Build BSC candidate universe (A/B screening)
         run: python tools/cloud_universe.py || echo "universe refresh failed; keep existing universe.json"
 
-      - name: Fetch real OHLCV (public API only)
-        run: python tools/cloud_fetch.py
+      - name: Fetch manual datasets (non-fatal on rate limit)
+        run: python tools/cloud_fetch.py || echo "manual dataset fetch failed; commit universe datasets anyway"
 
       - name: Commit updated datasets
         run: |
