@@ -10,6 +10,7 @@ on:
     paths:
       - "tools/cloud_fetch.py"
       - "tools/cloud_universe.py"
+      - "tools/cloud_retry_fetch.py"
       - "marketscan/config/real_data.json"
       - "marketscan/config/forward_accounts.json"
       - ".github/workflows/fetch-real-data.yml"
@@ -24,7 +25,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,29 +38,19 @@ jobs:
       - name: Build BSC candidate universe (A/B screening)
         run: python tools/cloud_universe.py || echo "universe refresh failed; keep existing universe.json"
 
-      - name: Diagnose candidate OHLCV fetch
-        run: |
-          python - <<'PY' > datasets/diag.txt 2>&1
-          import sys, traceback
-          sys.path.insert(0, ".")
-          try:
-              from tools import cloud_fetch
-              print("import ok")
-              e = {"id": "TEST_DIAG_1H", "network": "bsc", "pool": "0xbc42145d5a574ede9b8860fca2a49eb7b239efa5", "timeframe": "hour", "currency": "usd"}
-              rows = cloud_fetch.fetch_entry(e, limit=1000, pages=1)
-              print("rows", len(rows))
-          except Exception:
-              traceback.print_exc()
-          PY
+      - name: Fetch candidate OHLCV with backoff
+        run: python tools/cloud_retry_fetch.py || echo "candidate fetch incomplete; commit what we have"
 
       - name: Fetch manual datasets (non-fatal on rate limit)
-        run: python tools/cloud_fetch.py || echo "manual dataset fetch failed; commit universe datasets anyway"
+        run: python tools/cloud_fetch.py || echo "manual dataset fetch failed"
 
       - name: Commit updated datasets
         run: |
           git config user.name "marketscan-data-bot"
           git config user.email "actions@users.noreply.github.com"
           git add datasets
+          git rm --cached -f datasets/diag.txt 2>/dev/null || true
+          rm -f datasets/diag.txt
           if git diff --cached --quiet; then
             echo "no dataset change"
           else
