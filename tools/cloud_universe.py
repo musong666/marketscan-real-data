@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""云端选池（GitHub Actions 用）：纯标准库、零第三方依赖。
+"""云端选池（GitHub Actions）：纯标准库。
 
-从 GeckoTerminal 公开榜单（BSC 24h 成交额榜 + 热门榜）挑候选池，再用 GoPlus
-公开代币安全接口核对税率/蜜罐/开源，筛选出「A 线：流动性大、税率低」与
-「B 线：较小池、近期涨幅大的迷因币」候选，写入 datasets/universe.json。
-
-只读公开数据；不接交易接口、不接触账户或密钥。
+GeckoTerminal 榜单（24h 成交额 + 热门）→ 粗筛 → GoPlus 逐个查税率/蜜罐/开源 →
+分成 A 线（流动性大、税低）/ B 线（较小池、近期涨得凶）候选 → 写 datasets/universe.json，
+并顺手用 cloud_fetch.update 抓每个候选池的 1H K 线。只读公开数据，不接交易接口。
 """
 from __future__ import annotations
 
@@ -24,222 +22,171 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 CONFIG = ROOT / "marketscan" / "config" / "forward_accounts.json"
 OUT = ROOT / "datasets" / "universe.json"
-UA = {"User-Agent": "marketscan-universe/1.0 (public data only)", "Accept": "application/json"}
-
 GECKO = "https://api.geckoterminal.com/api/v2/networks/bsc"
 GOPLUS = "https://api.gopluslabs.io/api/v1/token_security/56"
-STABLE_BASES = {"USDT", "USDC", "BUSD", "FDUSD", "TUSD", "DAI", "USDE", "USDS", "USDD", "PYUSD"}
-_SYM_RE = re.compile(r"[^A-Za-z0-9]+")
+UA = {"User-Agent": "marketscan-universe/1.0 (public data only)", "Accept": "application/json"}
+STABLE = {"USDT", "USDC", "BUSD", "FDUSD", "TUSD", "DAI", "USDE", "USDS", "USDD", "PYUSD"}
+_SYM = re.compile(r"[^A-Za-z0-9]+")
 
 
-def _get_json(url: str, timeout: int = 30) -> dict:
+def _json(url: str, timeout: int = 25) -> dict:
     req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
 
 
-def _age_days(created_at: str, now: float | None = None) -> float:
-    if not created_at:
+def _age(created: str) -> float:
+    if not created:
         return 0.0
     try:
-        t = datetime.strptime(created_at.replace("Z", "+00:00"), "%Y-%m-%dT%H:%M:%S%z")
+        t = datetime.fromisoformat(created.replace("Z", "+00:00"))
     except ValueError:
-        try:
-            t = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
-        except ValueError:
-            return 0.0
-    now = now if now is not None else time.time()
-    return max(0.0, (now - t.timestamp()) / 86400.0)
+        return 0.0
+    return max(0.0, (time.time() - t.timestamp()) / 86400.0)
 
 
-def _parse_pool(item: dict, source: str) -> dict | None:
-    attr = item.get("attributes") or {}
+def _pool(item: dict, source: str) -> dict | None:
+    a = item.get("attributes") or {}
     rel = item.get("relationships") or {}
     try:
-        base_id = str(rel["base_token"]["data"]["id"])
-        quote_id = str(rel["quote_token"]["data"]["id"])
-        dex_id = str(rel["dex"]["data"]["id"])
-    except (KeyError, TypeError):
+        base = str(rel["base_token"]["data"]["id"]).split("_", 1)[-1].lower()
+        quote = str(rel["quote_token"]["data"]["id"]).split("_", 1)[-1].lower()
+        dex = str(rel["dex"]["data"]["id"])
+        name = str(a.get("name") or "")
+        sym = name.split("/")[0].strip()
+        pool = str(a.get("address") or "").lower()
+        liq = float(a.get("reserve_in_usd") or 0)
+        vol_all = a.get("volume_usd") or {}
+        chg_all = a.get("price_change_percentage") or {}
+        vol24 = float(vol_all.get("h24") or 0)
+        chg24 = float(chg_all.get("h24") or 0)
+        chg6 = float(chg_all.get("h6") or 0)
+        created = str(a.get("pool_created_at") or "")
+    except (KeyError, TypeError, ValueError):
         return None
-    base_addr = base_id.split("_", 1)[-1].lower()
-    quote_addr = quote_id.split("_", 1)[-1].lower()
-    if not re.fullmatch(r"0x[0-9a-f]{40}", base_addr) or not re.fullmatch(r"0x[0-9a-f]{40}", quote_addr):
+    if (not sym or sym.upper() in STABLE
+            or not re.fullmatch(r"0x[0-9a-f]{40}", base)
+            or not re.fullmatch(r"0x[0-9a-f]{40}", quote)
+            or not re.fullmatch(r"0x[0-9a-f]{40}", pool)):
         return None
-    name = str(attr.get("name") or "")
-    sym = name.split("/")[0].strip() if "/" in name else name.strip()
-    if not sym or sym.upper() in STABLE_BASES:
-        return None
-    vol = attr.get("volume_usd") or {}
-    chg = attr.get("price_change_percentage") or {}
-    try:
-        liquidity = float(attr.get("reserve_in_usd") or 0)
-        vol24 = float(vol.get("h24") or 0)
-        chg24 = float(chg.get("h24") or 0)
-        chg6 = float(chg.get("h6") or 0)
-    except (TypeError, ValueError):
-        return None
-    pool = str(attr.get("address") or "").lower()
-    if not re.fullmatch(r"0x[0-9a-f]{40}", pool):
-        return None
-    return {
-        "symbol": sym,
-        "name": name,
-        "token_address": base_addr,
-        "quote_address": quote_addr,
-        "pool": pool,
-        "dex": dex_id,
-        "liquidity_usd": round(liquidity, 2),
-        "volume_24h_usd": round(vol24, 2),
-        "price_change_24h_pct": round(chg24, 2),
-        "price_change_6h_pct": round(chg6, 2),
-        "pool_created_at": str(attr.get("pool_created_at") or ""),
-        "age_days": round(_age_days(str(attr.get("pool_created_at") or "")), 2),
-        "source": source,
-    }
+    return {"symbol": sym, "name": name, "token_address": base, "quote_address": quote,
+            "pool": pool, "dex": dex, "liquidity_usd": round(liq, 2),
+            "volume_24h_usd": round(vol24, 2), "price_change_24h_pct": round(chg24, 2),
+            "price_change_6h_pct": round(chg6, 2), "pool_created_at": created,
+            "age_days": round(_age(created), 2), "source": source}
 
 
-def fetch_pool_lists(pages: int = 2, limit: int = 20) -> list[dict]:
-    pools: list[dict] = []
-    for page in range(1, max(1, pages) + 1):
-        for src, url in (
-            ("top", f"{GECKO}/pools?page={page}&sort=h24_volume_usd_desc"),
-            ("trending", f"{GECKO}/trending_pools?page={page}"),
-        ):
+def fetch_pools(pages: int = 2, limit: int = 30) -> list[dict]:
+    best: dict[str, dict] = {}
+    for page in range(1, pages + 1):
+        for src, url in (("top", f"{GECKO}/pools?page={page}&sort=h24_volume_usd_desc"),
+                         ("trending", f"{GECKO}/trending_pools?page={page}")):
             try:
-                data = _get_json(url)
+                data = _json(url)
             except Exception as exc:  # noqa: BLE001
-                print(f"[warn] {src} page {page} 拉取失败: {type(exc).__name__}: {exc}", file=sys.stderr)
+                print(f"[warn] {src} p{page}: {type(exc).__name__}: {exc}", file=sys.stderr)
                 continue
             for it in (data.get("data") or [])[:limit]:
-                p = _parse_pool(it, src)
-                if p:
-                    pools.append(p)
-    # 同一 base 只留流动性最深的一个池子
-    best: dict[str, dict] = {}
-    for p in pools:
-        cur = best.get(p["token_address"])
-        if cur is None or p["liquidity_usd"] > cur["liquidity_usd"]:
-            best[p["token_address"]] = p
+                p = _pool(it, src)
+                if p and (p["token_address"] not in best
+                          or p["liquidity_usd"] > best[p["token_address"]]["liquidity_usd"]):
+                    best[p["token_address"]] = p
     return list(best.values())
 
 
 def fetch_security(addresses: list[str]) -> dict[str, dict]:
+    """GoPlus 批量参数只返回第一个地址，这里逐个查（带间隔与重试）。"""
     out: dict[str, dict] = {}
-    for i in range(0, len(addresses), 20):
-        chunk = addresses[i:i + 20]
-        url = GOPLUS + "?contract_addresses=" + urllib.parse.quote(",".join(chunk))
-        try:
-            data = _get_json(url, timeout=25)
-        except Exception as exc:  # noqa: BLE001
-            print(f"[warn] goplus 查询失败: {type(exc).__name__}: {exc}", file=sys.stderr)
-            continue
-        res = data.get("result") or {}
-        for addr in chunk:
-            info = res.get(addr) or res.get(addr.lower()) or {}
-            if info:
-                out[addr.lower()] = info
+    for i, addr in enumerate(addresses):
+        info: dict = {}
+        for attempt in range(2):
+            try:
+                data = _json(f"{GOPLUS}?contract_addresses={urllib.parse.quote(addr)}", timeout=20)
+                res = data.get("result") or {}
+                info = res.get(addr) or res.get(addr.lower()) or {}
+                if info:
+                    break
+            except Exception as exc:  # noqa: BLE001
+                if attempt == 1:
+                    print(f"[warn] goplus {addr}: {type(exc).__name__}: {exc}", file=sys.stderr)
+            time.sleep(0.25)
+        if info:
+            out[addr.lower()] = info
+        if i and i % 10 == 0:
+            time.sleep(0.6)
     return out
 
 
 def _tax(info: dict, key: str) -> float | None:
-    raw = info.get(key)
-    if raw is None or raw == "":
-        return None
     try:
-        v = float(raw)
+        v = float(info.get(key))
     except (TypeError, ValueError):
         return None
-    if v < 0:
-        return None
-    return v
+    return v if v >= 0 else None
 
 
-def _is_true(info: dict, key: str) -> bool:
-    return str(info.get(key, "0")) == "1"
-
-
-def _clean_id(sym: str, token: str) -> str:
-    s = _SYM_RE.sub("", sym).upper()[:12] or "TOK"
-    return f"BSC_{s}_{token[-6:].upper()}_1H"
-
-
-def select(universe_cfg: dict, pools: list[dict], sec: dict[str, dict]) -> list[dict]:
-    min_age = float(universe_cfg.get("min_age_days", 7))
-    max_total = int(universe_cfg.get("max_candidates", 8))
-    a_cfg = universe_cfg["A"]
-    b_cfg = universe_cfg["B"]
-    eligible_a: list[dict] = []
-    eligible_b_only: list[dict] = []
+def select(cfg: dict, pools: list[dict], sec: dict[str, dict]) -> list[dict]:
+    min_age = float(cfg.get("min_age_days", 5))
+    max_total = int(cfg.get("max_candidates", 8))
+    fa, fb = cfg["A"], cfg["B"]
+    rows: list[dict] = []
     for p in pools:
-        if p["age_days"] < min_age:
-            continue
         info = sec.get(p["token_address"])
-        if not info:
+        if not info or p["age_days"] < min_age:
             continue
-        if _is_true(info, "is_honeypot") or not _is_true(info, "is_open_source"):
+        if str(info.get("is_honeypot", "0")) == "1" or str(info.get("is_open_source", "0")) != "1":
             continue
-        tax_buy = _tax(info, "buy_tax")
-        tax_sell = _tax(info, "sell_tax")
-        if tax_buy is None or tax_sell is None:
+        tb, ts = _tax(info, "buy_tax"), _tax(info, "sell_tax")
+        if tb is None or ts is None:
             continue
-        p = dict(p, tax_buy=tax_buy, tax_sell=tax_sell,
+        q = dict(p, tax_buy=tb, tax_sell=ts, tax_source="goplus",
                  holder_count=int(info.get("holder_count") or 0),
-                 tax_source="goplus")
-        p["id"] = _clean_id(p["symbol"], p["token_address"])
-        p["qualified_a"] = (
-            p["liquidity_usd"] >= float(a_cfg["min_liquidity_usd"])
-            and p["volume_24h_usd"] >= float(a_cfg["min_volume_24h_usd"])
-            and tax_buy <= float(a_cfg["max_tax_buy"])
-            and tax_sell <= float(a_cfg["max_tax_sell"])
-        )
-        p["qualified_b"] = (
-            p["liquidity_usd"] >= float(b_cfg["min_liquidity_usd"])
-            and p["volume_24h_usd"] >= float(b_cfg["min_volume_24h_usd"])
-            and tax_buy <= float(b_cfg["max_tax_buy"])
-            and tax_sell <= float(b_cfg["max_tax_sell"])
-        )
-        if p["qualified_a"]:
-            eligible_a.append(p)
-        elif p["qualified_b"]:
-            eligible_b_only.append(p)
-    # A 线：按 24h 成交额挑流动性好的大池
-    eligible_a.sort(key=lambda x: (-x["volume_24h_usd"], -x["liquidity_usd"]))
-    picked_a = eligible_a[: min(4, max_total)]
-    # B 线：小池里挑近期涨幅大、换手强的热点（避免挑到已经暴跌的）
-    def b_score(x: dict) -> tuple:
-        hot = max(0.0, x["price_change_24h_pct"]) + max(0.0, x["price_change_6h_pct"]) * 0.5
-        turn = x["volume_24h_usd"] / max(1.0, x["liquidity_usd"])
-        return (hot, turn)
-    eligible_b_only = [x for x in eligible_b_only if x["price_change_24h_pct"] > 0]
-    eligible_b_only.sort(key=b_score, reverse=True)
-    picked_b = eligible_b_only[: max(0, max_total - len(picked_a))]
-    seen: set[str] = set()
-    picked: list[dict] = []
-    for p in picked_a + picked_b:
-        if p["token_address"] in seen:
-            continue
-        seen.add(p["token_address"])
-        picked.append(p)
+                 id=f"BSC_{_SYM.sub('', p['symbol']).upper()[:12] or 'TOK'}_{p['token_address'][-6:].upper()}_1H")
+        q["qualified_a"] = (q["liquidity_usd"] >= float(fa["min_liquidity_usd"])
+                            and q["volume_24h_usd"] >= float(fa["min_volume_24h_usd"])
+                            and tb <= float(fa["max_tax_buy"]) and ts <= float(fa["max_tax_sell"]))
+        q["qualified_b"] = (q["liquidity_usd"] >= float(fb["min_liquidity_usd"])
+                            and q["volume_24h_usd"] >= float(fb["min_volume_24h_usd"])
+                            and tb <= float(fb["max_tax_buy"]) and ts <= float(fb["max_tax_sell"]))
+        rows.append(q)
+    a = sorted([x for x in rows if x["qualified_a"]],
+               key=lambda x: (-x["volume_24h_usd"], -x["liquidity_usd"]))[:4]
+    a_addrs = {x["token_address"] for x in a}
+    b_all = [x for x in rows if x["qualified_b"] and x["price_change_24h_pct"] > -5]
+    b_all.sort(key=lambda x: (max(0.0, x["price_change_24h_pct"])
+                              + max(0.0, x["price_change_6h_pct"]) * 0.5,
+                              x["volume_24h_usd"] / max(1.0, x["liquidity_usd"])), reverse=True)
+    b = [x for x in b_all if x["token_address"] not in a_addrs] or b_all
+    picked, seen = [], set()
+    for x in a + b[: max(0, max_total - len(a))]:
+        if x["token_address"] not in seen:
+            seen.add(x["token_address"])
+            picked.append(x)
     return picked
 
 
 def main() -> int:
     cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
-    universe_cfg = dict(cfg.get("universe") or {})
-    universe_cfg.update(cfg.get("filters") or {})  # 让 select() 能读到 A/B 阈值
+    uc = dict(cfg.get("universe") or {})
+    uc.update(cfg.get("filters") or {})
     pages = int(os.environ.get("MARKETSCAN_UNIVERSE_PAGES", "2") or 2)
-    pools = fetch_pool_lists(pages=pages)
+    pools = fetch_pools(pages=pages)
     print(f"榜单候选池（去重后）: {len(pools)} 个")
-    sec = fetch_security([p["token_address"] for p in pools])
-    print(f"GoPlus 返回安全信息: {len(sec)} 个")
-    picked = select(universe_cfg, pools, sec)
-    payload = {
-        "schema": "bsc-universe/1.0",
-        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "source": "geckoterminal:top+trending / goplus:token_security",
-        "count": len(picked),
-        "candidates": picked,
-    }
+    min_age = float(uc.get("min_age_days", 5))
+    fb = uc["B"]
+    pre = [p for p in pools if p["age_days"] >= min_age
+           and p["liquidity_usd"] >= float(fb["min_liquidity_usd"])
+           and p["volume_24h_usd"] >= float(fb["min_volume_24h_usd"])]
+    pre.sort(key=lambda x: -x["volume_24h_usd"])
+    pre = pre[:40]
+    print(f"进入安全核验: {len(pre)} 个")
+    sec = fetch_security([p["token_address"] for p in pre])
+    print(f"GoPlus 有返回: {len(sec)} 个")
+    picked = select(uc, pre, sec)
+    payload = {"schema": "bsc-universe/1.0",
+               "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+               "source": "geckoterminal:top+trending / goplus:token_security",
+               "count": len(picked), "candidates": picked}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     tmp = OUT.with_name(OUT.name + ".tmp")
     tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -250,21 +197,20 @@ def main() -> int:
               f"vol24=${p['volume_24h_usd']:.0f} chg24={p['price_change_24h_pct']:+.1f}% "
               f"tax={p['tax_buy']:.2%}/{p['tax_sell']:.2%} => {tags}")
     if not picked:
-        print("[warn] 没有候选通过筛选（阈值太严或数据源异常）", file=sys.stderr)
+        print("[warn] 无候选通过筛选", file=sys.stderr)
         return 1
-    # 顺手拉取每个候选池的 1H K 线（复用 cloud_fetch.update，同样做 OHLC 校验与合并）
     try:
         from tools import cloud_fetch
     except Exception as exc:  # noqa: BLE001
-        print(f"[warn] 无法导入 cloud_fetch，跳过 K 线抓取: {exc}", file=sys.stderr)
+        print(f"[warn] 无法导入 cloud_fetch: {exc}", file=sys.stderr)
         return 0
     for p in picked:
-        entry = {"id": p["id"], "network": "bsc", "pool": p["pool"],
-                 "timeframe": "hour", "currency": "usd"}
         try:
-            cloud_fetch.update(entry, root=ROOT / "datasets", limit=1000, pages=2)
+            cloud_fetch.update({"id": p["id"], "network": "bsc", "pool": p["pool"],
+                                "timeframe": "hour", "currency": "usd"},
+                               root=ROOT / "datasets", limit=1000, pages=2)
         except Exception as exc:  # noqa: BLE001
-            print(f"[warn] {p['id']} K 线抓取失败（保留候选元数据）: {exc}", file=sys.stderr)
+            print(f"[warn] {p['id']} K 线抓取失败: {exc}", file=sys.stderr)
     return 0
 
 
