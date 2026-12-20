@@ -37,6 +37,21 @@ jobs:
       - name: Build BSC candidate universe (A/B screening)
         run: python tools/cloud_universe.py || echo "universe refresh failed; keep existing universe.json"
 
+      - name: Diagnose candidate OHLCV fetch
+        run: |
+          python - <<'PY' > datasets/diag.txt 2>&1
+          import sys, traceback
+          sys.path.insert(0, ".")
+          try:
+              from tools import cloud_fetch
+              print("import ok")
+              e = {"id": "TEST_DIAG_1H", "network": "bsc", "pool": "0xbc42145d5a574ede9b8860fca2a49eb7b239efa5", "timeframe": "hour", "currency": "usd"}
+              rows = cloud_fetch.fetch_entry(e, limit=1000, pages=1)
+              print("rows", len(rows))
+          except Exception:
+              traceback.print_exc()
+          PY
+
       - name: Fetch manual datasets (non-fatal on rate limit)
         run: python tools/cloud_fetch.py || echo "manual dataset fetch failed; commit universe datasets anyway"
 
