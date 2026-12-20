@@ -225,7 +225,8 @@ def select(universe_cfg: dict, pools: list[dict], sec: dict[str, dict]) -> list[
 
 def main() -> int:
     cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
-    universe_cfg = cfg.get("universe") or {}
+    universe_cfg = dict(cfg.get("universe") or {})
+    universe_cfg.update(cfg.get("filters") or {})  # 让 select() 能读到 A/B 阈值
     pages = int(os.environ.get("MARKETSCAN_UNIVERSE_PAGES", "2") or 2)
     pools = fetch_pool_lists(pages=pages)
     print(f"榜单候选池（去重后）: {len(pools)} 个")
