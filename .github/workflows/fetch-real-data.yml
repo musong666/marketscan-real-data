@@ -11,6 +11,7 @@ on:
       - "tools/cloud_fetch.py"
       - "tools/cloud_universe.py"
       - "tools/cloud_universe_extra.py"
+      - "tools/cloud_universe_extra2.py"
       - "tools/cloud_retry_fetch.py"
       - "marketscan/config/real_data.json"
       - "marketscan/config/forward_accounts.json"
@@ -41,6 +42,9 @@ jobs:
 
       - name: Add small-pool B candidates from tx-count list
         run: python tools/cloud_universe_extra.py || echo "extra B screening failed; continue"
+
+      - name: Add 10 more B small pools from deeper tx-count pages
+        run: python tools/cloud_universe_extra2.py || echo "extra2 B screening failed; continue"
 
       - name: Fetch candidate OHLCV with backoff
         run: python tools/cloud_retry_fetch.py || echo "candidate fetch incomplete; commit what we have"
