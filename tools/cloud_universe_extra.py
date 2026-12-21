@@ -11,8 +11,6 @@ import json
 import re
 import sys
 import time
-import urllib.parse
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,16 +27,24 @@ def fetch_tx_pools(pages: int = 2) -> list[dict]:
     out: list[dict] = []
     for page in range(1, pages + 1):
         url = f"{cu.GECKO}/pools?page={page}&sort=h24_tx_count_desc"
-        try:
-            data = cu._json(url)
-        except Exception as exc:  # noqa: BLE001
-            print(f"[warn] txcount p{page}: {type(exc).__name__}: {exc}", file=sys.stderr)
+        data = None
+        for attempt in range(4):
+            try:
+                data = cu._json(url)
+                break
+            except Exception as exc:  # noqa: BLE001
+                code = getattr(exc, "code", None)
+                wait = 20 * (attempt + 1) if code == 429 else 6
+                print(f"[warn] txcount p{page} 尝试{attempt + 1}: {type(exc).__name__}({code}) wait={wait}s",
+                      file=sys.stderr)
+                time.sleep(wait)
+        if not data:
             continue
         for it in (data.get("data") or []):
             p = cu._pool(it, "txcount")
             if p:
                 out.append(p)
-        time.sleep(0.8)
+        time.sleep(2.0)
     return out
 
 
@@ -53,6 +59,7 @@ def main() -> int:
     min_age = float((cfg.get("universe") or {}).get("min_age_days", 5))
     seen_addr = {str(c.get("token_address", "")).lower() for c in existing}
     pools = fetch_tx_pools(2)
+    print(f"交易笔数榜原始池: {len(pools)} 个")
     cand = [p for p in pools
             if p["age_days"] >= min_age
             and p["liquidity_usd"] >= float(fb["min_liquidity_usd"])
@@ -70,7 +77,7 @@ def main() -> int:
                              x["volume_24h_usd"] / max(1.0, x["liquidity_usd"])), reverse=True)
     cand = cand[:20]
     print(f"交易笔数榜里待查的小池: {len(cand)} 个")
-    sec = cu.fetch_security([p["token_address"] for p in cand])
+    sec = cu.fetch_security([p["token_address"] for p in cand]) if cand else {}
     added = []
     for p in cand:
         if len(added) >= 7:
