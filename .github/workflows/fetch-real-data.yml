@@ -10,6 +10,7 @@ on:
     paths:
       - "tools/cloud_fetch.py"
       - "tools/cloud_universe.py"
+      - "tools/cloud_universe_extra.py"
       - "tools/cloud_retry_fetch.py"
       - "marketscan/config/real_data.json"
       - "marketscan/config/forward_accounts.json"
@@ -35,8 +36,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build BSC candidate universe (A/B screening)
+      - name: Build BSC candidate universe (A big pools)
         run: python tools/cloud_universe.py || echo "universe refresh failed; keep existing universe.json"
+
+      - name: Add small-pool B candidates from tx-count list
+        run: python tools/cloud_universe_extra.py || echo "extra B screening failed; continue"
 
       - name: Fetch candidate OHLCV with backoff
         run: python tools/cloud_retry_fetch.py || echo "candidate fetch incomplete; commit what we have"
