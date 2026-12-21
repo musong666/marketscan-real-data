@@ -1,6 +1,6 @@
 {
   "schema": "forward-accounts/1.0",
-  "description": "A/B 双线前向影子跟盘：两个子账户各 25U，各自最多同时持 3 个合约；只在卖出平仓时发邮件。SHADOW 模拟，不接交易所/钱包，不下单。",
+  "description": "A/B 双线前向影子跟盘 v2：各 25U、每线最多同时 3 个合约、单笔 8.25U；回踩确认入场 + 收盘确认止损(2.5%) + A/B 同标的去重 + B 线排除税币(≤0.5%)，B 线优先小池低税热点。SHADOW 模拟，不接交易所/钱包。",
   "accounts": {
     "A": {
       "name": "A线·稳池低税",
@@ -12,10 +12,12 @@
         "min_trend_pct": 0.015,
         "confirm_bars": 2,
         "take_profit_pct": 0.2,
-        "stop_loss_pct": 0.006,
+        "stop_loss_pct": 0.025,
         "max_hold_bars": 24,
         "cooldown_bars": 2,
-        "leverage": 1
+        "leverage": 1,
+        "entry_mode": "pullback",
+        "stop_on_close": true
       }
     },
     "B": {
@@ -28,10 +30,12 @@
         "min_trend_pct": 0.025,
         "confirm_bars": 2,
         "take_profit_pct": 0.2,
-        "stop_loss_pct": 0.006,
+        "stop_loss_pct": 0.025,
         "max_hold_bars": 24,
         "cooldown_bars": 2,
-        "leverage": 1
+        "leverage": 1,
+        "entry_mode": "pullback",
+        "stop_on_close": true
       }
     }
   },
@@ -46,14 +50,14 @@
     "B": {
       "min_liquidity_usd": 40000,
       "min_volume_24h_usd": 100000,
-      "max_tax_buy": 0.05,
-      "max_tax_sell": 0.05,
-      "min_age_days": 7
+      "max_tax_buy": 0.005,
+      "max_tax_sell": 0.005,
+      "min_age_days": 5
     }
   },
   "universe": {
-    "min_age_days": 7,
-    "max_candidates": 8
+    "min_age_days": 5,
+    "max_candidates": 12
   },
   "costs": {
     "fee_rate_v2": 0.0025,
