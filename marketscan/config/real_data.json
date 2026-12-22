@@ -1,38 +1,22 @@
 {
-  "$schema": "real-data-config/1.0",
-  "note": "真实合约行情数据集清单：云端采集器（GitHub Actions / 海外机）按 pool 抓 GeckoTerminal 公开 1H OHLCV 并累积写入 datasets/<id>.csv；本机用 tools/pull_dataset.py 经 api.github.com 拉回。只读公开行情，不接交易接口、不接触账户/密钥。",
-  "datasets": [
-    {
-      "id": "MARVIN_BSC_1H",
-      "label": "Marvin The Martian / SPCXB（PancakeSwap 主池）1H",
-      "network": "bsc",
-      "pool": "0x6b3551581021ADd54492c680b72916d4bF42C59a",
-      "timeframe": "hour",
-      "currency": "usd",
-      "source": "geckoterminal",
-      "note": "BEP-20 税币（FlapTaxTokenV3），主池对手币为 SPCXB；真实买卖成本远高于原型默认成本模型。",
-      "costs": {
-        "fee_rate": 0.0025,
-        "slippage_rate": 0.0002,
-        "funding_rate_8h": 0.0,
-        "tax_buy_rate": 0.01,
-        "tax_sell_rate": 0.01,
-        "pool_liquidity_usd": 47364.91
-      },
-      "costs_basis": "税率：链上只读 eth_call 查 buyTaxRate()/sellTaxRate() 均为 100（bps）= 各 1.00%（2026-12-20，块高约 0x85dc089）；池：PancakeSwap V2（factory 0xca143ce32fe78f1f7019d7d551a6402fc5350c73），swap 费 0.25%/边；池流动性 $47,364.91（DexScreener 主池，2026-12-20）；现货池无永续资金费。",
-      "symbol": "MARVIN",
-      "token_address": "0x83f0653b69069db15dff55cf2598b08021487777",
-      "dex": "pancakeswap_v2",
-      "liquidity_usd": 47364.91,
-      "volume_24h_usd": 803574,
-      "age_days": 11,
-      "tax_buy": 0.01,
-      "tax_sell": 0.01
-    }
-  ],
-  "github": {
-    "repo": "musong666/marketscan-real-data",
-    "branch": "main",
-    "path": "datasets"
-  }
+ "$schema": "real-data-config/1.0",
+ "note": "真实合约行情数据集清单：云端采集器每小时按 pool 抓 GeckoTerminal 公开 1H OHLCV 并累积写入 datasets/*.csv；包含 A/B/C 三线冻结观察池，避免池子掉出动态榜单后停更。只读公开行情。",
+ "datasets": [
+  {"id": "MARVIN_BSC_1H", "label": "Marvin The Martian / SPCXB（PancakeSwap 主池）1H", "network": "bsc", "pool": "0x6b3551581021ADd54492c680b72916d4bF42C59a", "timeframe": "hour", "currency": "usd", "source": "geckoterminal"},
+  {"id": "BSC_ETH_F933F8_1H", "label": "ETH / WBNB（PancakeSwap v3）1H", "network": "bsc", "pool": "0xd0e226f674bbf064f54ab47f42473ff80db98cba", "timeframe": "hour", "currency": "usd", "source": "geckoterminal"},
+  {"id": "BSC_BTCB_3EAD9C_1H", "label": "BTCB / WBNB（PancakeSwap v3）1H", "network": "bsc", "pool": "0x62edaf2a56c9fb55be5f9b1399ac067f6a37013b", "timeframe": "hour", "currency": "usd", "source": "geckoterminal"},
+  {"id": "BSC_SKYAI_3FFB10_1H", "label": "SKYAI / WBNB（PancakeSwap V2）1H", "network": "bsc", "pool": "0xbc42145d5a574ede9b8860fca2a49eb7b239efa5", "timeframe": "hour", "currency": "usd", "source": "geckoterminal"},
+  {"id": "BSC_DGAI_8EBD5E_1H", "label": "DGAI / USDT（PancakeSwap v3 0.01%）1H", "network": "bsc", "pool": "0x0e6e1f47c64f517fc9dc35698718c7dfc708d534", "timeframe": "hour", "currency": "usd", "source": "geckoterminal"},
+  {"id": "BSC_QUQ_6B03BF_1H", "label": "quq / USDT（PancakeSwap v3 0.01%）1H", "network": "bsc", "pool": "0x9485ff32b6b4444c21d5abe4d9a2283d127075a2", "timeframe": "hour", "currency": "usd", "source": "geckoterminal"},
+  {"id": "BSC_O_3BD1C4_1H", "label": "O / USDT 0.01%（PancakeSwap v3 0.01%）1H", "network": "bsc", "pool": "0x1a9b68ca1dcacb106c4b853e2d9c915f0cfe2e56", "timeframe": "hour", "currency": "usd", "source": "geckoterminal"},
+  {"id": "BSC_STAR_0B787C_1H", "label": "STAR / USDT 0.01%（PancakeSwap v3 0.01%）1H", "network": "bsc", "pool": "0xb4db9fcda97fd7b02eaf1e8317e6ddb04bacc1af", "timeframe": "hour", "currency": "usd", "source": "geckoterminal"},
+  {"id": "BSC_HANA_4E8353_1H", "label": "HANA / USDT 0.01%（PancakeSwap v3 0.01%）1H", "network": "bsc", "pool": "0xd21bc2291c1aef340f5265e257b18aa5dafed759", "timeframe": "hour", "currency": "usd", "source": "geckoterminal"},
+  {"id": "BSC_BLUAI_CF9AAD_1H", "label": "BLUAI / USDT 0.01%（PancakeSwap v3 0.01%）1H", "network": "bsc", "pool": "0xba20fe9506a904a30ebb8b7c348f4969f5a5ea07", "timeframe": "hour", "currency": "usd", "source": "geckoterminal"},
+  {"id": "BSC_AKE_12F7DB_1H", "label": "AKE / WBNB 0.01%（PancakeSwap v3 0.01%）1H", "network": "bsc", "pool": "0x4d3bf29ba30f8bfe4624e7678709afa195689c5d", "timeframe": "hour", "currency": "usd", "source": "geckoterminal"},
+  {"id": "BSC_EVAA_A628C1_1H", "label": "EVAA / USDT 0.01%（PancakeSwap v3 0.01%）1H", "network": "bsc", "pool": "0x26deb24a2623cf54452ab5183e2c34551831d54d", "timeframe": "hour", "currency": "usd", "source": "geckoterminal"},
+  {"id": "BSC_DOS_A30E37_1H", "label": "DOS / USDT 0.01%（PancakeSwap v3 0.01%）1H", "network": "bsc", "pool": "0xcbeaad783ffd2cea125e9d9b2ec21e639d20fa59", "timeframe": "hour", "currency": "usd", "source": "geckoterminal"},
+  {"id": "BSC_QQQB_11EFC7_1H", "label": "QQQB / USDT 0.01%（PancakeSwap v3 0.01%）1H", "network": "bsc", "pool": "0xe531fcb1f5a195de7608b9f4f9518544c2cdb693", "timeframe": "hour", "currency": "usd", "source": "geckoterminal"},
+  {"id": "BSC_LIGHT_203C0E_1H", "label": "LIGHT / USDT 0.01%（PancakeSwap v3 0.01%）1H", "network": "bsc", "pool": "0xae02717e94c9b5bae817601a49b4584f58324015", "timeframe": "hour", "currency": "usd", "source": "geckoterminal"}
+ ],
+ "github": {"repo": "musong666/marketscan-real-data", "branch": "main", "path": "datasets"}
 }
