@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-22T09:58:51Z",
+ "updated_at": "2026-12-22T10:57:13Z",
  "kind": "manual",
  "interval_s": 10.0,
  "budget_s": 900.0,
@@ -14,9 +14,9 @@
    "attempts": 1,
    "http": null,
    "error": null,
-   "bars_added": 649,
-   "total_rows": 649,
-   "last_bar": "2026-12-22T09:00:00Z"
+   "bars_added": 650,
+   "total_rows": 650,
+   "last_bar": "2026-12-22T10:00:00Z"
   },
   {
    "id": "BSC_ETH_F933F8_1H",
@@ -26,8 +26,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 2001,
-   "last_bar": "2026-12-22T09:00:00Z"
+   "total_rows": 2002,
+   "last_bar": "2026-12-22T10:00:00Z"
   },
   {
    "id": "BSC_BTCB_3EAD9C_1H",
@@ -37,8 +37,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 2001,
-   "last_bar": "2026-12-22T09:00:00Z"
+   "total_rows": 2002,
+   "last_bar": "2026-12-22T10:00:00Z"
   },
   {
    "id": "BSC_SKYAI_3FFB10_1H",
@@ -48,8 +48,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1048,
-   "last_bar": "2026-12-22T09:00:00Z"
+   "total_rows": 1049,
+   "last_bar": "2026-12-22T10:00:00Z"
   },
   {
    "id": "BSC_DGAI_8EBD5E_1H",
@@ -59,8 +59,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1048,
-   "last_bar": "2026-12-22T09:00:00Z"
+   "total_rows": 1049,
+   "last_bar": "2026-12-22T10:00:00Z"
   },
   {
    "id": "BSC_QUQ_6B03BF_1H",
@@ -70,8 +70,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 2041,
-   "last_bar": "2026-12-22T09:00:00Z"
+   "total_rows": 2042,
+   "last_bar": "2026-12-22T10:00:00Z"
   },
   {
    "id": "BSC_O_3BD1C4_1H",
@@ -81,8 +81,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1048,
-   "last_bar": "2026-12-22T09:00:00Z"
+   "total_rows": 1049,
+   "last_bar": "2026-12-22T10:00:00Z"
   },
   {
    "id": "BSC_STAR_0B787C_1H",
@@ -92,41 +92,41 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1040,
-   "last_bar": "2026-12-22T09:00:00Z"
+   "total_rows": 1041,
+   "last_bar": "2026-12-22T10:00:00Z"
   },
   {
    "id": "BSC_HANA_4E8353_1H",
    "ok": true,
    "status": "ok",
-   "attempts": 1,
-   "http": null,
+   "attempts": 3,
+   "http": 429,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1039,
-   "last_bar": "2026-12-22T09:00:00Z"
+   "total_rows": 1040,
+   "last_bar": "2026-12-22T10:00:00Z"
   },
   {
    "id": "BSC_BLUAI_CF9AAD_1H",
-   "ok": true,
-   "status": "ok",
-   "attempts": 1,
-   "http": null,
-   "error": null,
-   "bars_added": 1000,
-   "total_rows": 1032,
-   "last_bar": "2026-12-22T09:00:00Z"
-  },
-  {
-   "id": "BSC_AKE_12F7DB_1H",
    "ok": true,
    "status": "ok",
    "attempts": 2,
    "http": 429,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1032,
-   "last_bar": "2026-12-22T09:00:00Z"
+   "total_rows": 1033,
+   "last_bar": "2026-12-22T10:00:00Z"
+  },
+  {
+   "id": "BSC_AKE_12F7DB_1H",
+   "ok": true,
+   "status": "ok",
+   "attempts": 1,
+   "http": null,
+   "error": null,
+   "bars_added": 1000,
+   "total_rows": 1033,
+   "last_bar": "2026-12-22T10:00:00Z"
   },
   {
    "id": "BSC_EVAA_A628C1_1H",
@@ -136,30 +136,30 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1032,
-   "last_bar": "2026-12-22T09:00:00Z"
+   "total_rows": 1033,
+   "last_bar": "2026-12-22T10:00:00Z"
   },
   {
    "id": "BSC_DOS_A30E37_1H",
-   "ok": true,
-   "status": "ok",
-   "attempts": 1,
-   "http": null,
-   "error": null,
-   "bars_added": 1000,
-   "total_rows": 1032,
-   "last_bar": "2026-12-22T09:00:00Z"
-  },
-  {
-   "id": "BSC_QQQB_11EFC7_1H",
    "ok": true,
    "status": "ok",
    "attempts": 2,
    "http": 429,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1032,
-   "last_bar": "2026-12-22T09:00:00Z"
+   "total_rows": 1033,
+   "last_bar": "2026-12-22T10:00:00Z"
+  },
+  {
+   "id": "BSC_QQQB_11EFC7_1H",
+   "ok": true,
+   "status": "ok",
+   "attempts": 1,
+   "http": null,
+   "error": null,
+   "bars_added": 1000,
+   "total_rows": 1033,
+   "last_bar": "2026-12-22T10:00:00Z"
   },
   {
    "id": "BSC_LIGHT_203C0E_1H",
@@ -169,8 +169,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1036,
-   "last_bar": "2026-12-22T09:00:00Z"
+   "total_rows": 1037,
+   "last_bar": "2026-12-22T10:00:00Z"
   }
  ]
 }
