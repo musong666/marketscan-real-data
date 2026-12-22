@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-22T19:01:53Z",
+ "updated_at": "2026-12-22T19:58:40Z",
  "kind": "manual",
  "interval_s": 10.0,
  "budget_s": 900.0,
@@ -14,9 +14,9 @@
    "attempts": 1,
    "http": null,
    "error": null,
-   "bars_added": 658,
-   "total_rows": 658,
-   "last_bar": "2026-12-22T18:00:00Z"
+   "bars_added": 659,
+   "total_rows": 659,
+   "last_bar": "2026-12-22T19:00:00Z"
   },
   {
    "id": "BSC_ETH_F933F8_1H",
@@ -26,8 +26,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 2010,
-   "last_bar": "2026-12-22T18:00:00Z"
+   "total_rows": 2011,
+   "last_bar": "2026-12-22T19:00:00Z"
   },
   {
    "id": "BSC_BTCB_3EAD9C_1H",
@@ -37,8 +37,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 2010,
-   "last_bar": "2026-12-22T18:00:00Z"
+   "total_rows": 2011,
+   "last_bar": "2026-12-22T19:00:00Z"
   },
   {
    "id": "BSC_SKYAI_3FFB10_1H",
@@ -48,8 +48,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1057,
-   "last_bar": "2026-12-22T18:00:00Z"
+   "total_rows": 1058,
+   "last_bar": "2026-12-22T19:00:00Z"
   },
   {
    "id": "BSC_DGAI_8EBD5E_1H",
@@ -59,8 +59,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1057,
-   "last_bar": "2026-12-22T18:00:00Z"
+   "total_rows": 1058,
+   "last_bar": "2026-12-22T19:00:00Z"
   },
   {
    "id": "BSC_QUQ_6B03BF_1H",
@@ -70,15 +70,15 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 2050,
-   "last_bar": "2026-12-22T18:00:00Z"
+   "total_rows": 2051,
+   "last_bar": "2026-12-22T19:00:00Z"
   },
   {
    "id": "BSC_O_3BD1C4_1H",
    "ok": true,
    "status": "ok",
-   "attempts": 1,
-   "http": null,
+   "attempts": 2,
+   "http": 429,
    "error": null,
    "bars_added": 1000,
    "total_rows": 1058,
@@ -99,8 +99,8 @@
    "id": "BSC_HANA_4E8353_1H",
    "ok": true,
    "status": "ok",
-   "attempts": 1,
-   "http": null,
+   "attempts": 2,
+   "http": 429,
    "error": null,
    "bars_added": 1000,
    "total_rows": 1049,
@@ -154,8 +154,8 @@
    "id": "BSC_QQQB_11EFC7_1H",
    "ok": true,
    "status": "ok",
-   "attempts": 1,
-   "http": null,
+   "attempts": 2,
+   "http": 429,
    "error": null,
    "bars_added": 1000,
    "total_rows": 1042,
@@ -165,8 +165,8 @@
    "id": "BSC_LIGHT_203C0E_1H",
    "ok": true,
    "status": "ok",
-   "attempts": 2,
-   "http": 429,
+   "attempts": 1,
+   "http": null,
    "error": null,
    "bars_added": 1000,
    "total_rows": 1046,
