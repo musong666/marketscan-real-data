@@ -9,10 +9,10 @@ on:
   push:
     paths:
       - "tools/cloud_fetch.py"
+      - "tools/cloud_retry_fetch.py"
       - "tools/cloud_universe.py"
       - "tools/cloud_universe_extra.py"
       - "tools/cloud_universe_extra2.py"
-      - "tools/cloud_retry_fetch.py"
       - "marketscan/config/real_data.json"
       - "marketscan/config/forward_accounts.json"
       - ".github/workflows/fetch-real-data.yml"
@@ -27,7 +27,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,6 +36,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      # 固定池（A/B/C 三线冻结观察池）优先级最高，先抓：带 4.5s 节流 + 429 退避重试
+      - name: Fetch fixed datasets (paced + retry)
+        run: python tools/cloud_fetch.py
 
       - name: Build BSC candidate universe (A big pools)
         run: python tools/cloud_universe.py || echo "universe refresh failed; keep existing universe.json"
@@ -47,12 +51,11 @@ jobs:
         run: python tools/cloud_universe_extra2.py || echo "extra2 B screening failed; continue"
 
       - name: Fetch candidate OHLCV with backoff
-        run: python tools/cloud_retry_fetch.py || echo "candidate fetch incomplete; commit what we have"
+        run: python tools/cloud_retry_fetch.py
 
-      - name: Fetch manual datasets (non-fatal on rate limit)
-        run: python tools/cloud_fetch.py || echo "manual dataset fetch failed"
-
+      # 采集失败也要把已成功的部分提交，避免本轮成果丢失；失败状态仍会让整个 run 显红
       - name: Commit updated datasets
+        if: always()
         run: |
           git config user.name "marketscan-data-bot"
           git config user.email "actions@users.noreply.github.com"

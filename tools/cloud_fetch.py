@@ -3,7 +3,11 @@
 
 从 GeckoTerminal 公开 1H OHLCV 接口抓取数据，按时间戳合并进 datasets/<id>.csv。
 只读公开行情；不接交易接口、不接触账户或密钥；写入前校验 OHLC 关系与最小行数。
-数据集清单见 marketscan/config/real_data.json。
+数据集清单见 marketscan/config/real_data.json（A/B/C 三线冻结观察池，必须每轮抓齐）。
+
+免费接口限频约 30 次/分钟，GitHub Actions 共享出口很容易触发 429；
+这里每个池之间固定等待 FETCH_INTERVAL（默认 4.5 秒）、翻页之间再等 1.5 秒，
+遇 429/5xx/网络异常按 Retry-After 头或线性退避重试，避免整批静默漏抓。
 """
 from __future__ import annotations
 
@@ -12,6 +16,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -23,6 +29,13 @@ MAX_ROWS = 200_000
 UA = {"User-Agent": "marketscan-cloud-fetch/1.0 (public OHLCV only)", "Accept": "application/json"}
 API = "https://api.geckoterminal.com/api/v2/networks/{network}/pools/{pool}/ohlcv/{tf}"
 _ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+
+# 限频保护参数（可用环境变量覆盖，便于测试）
+INTERVAL = float(os.environ.get("FETCH_INTERVAL", "4.5"))
+PAGE_GAP = float(os.environ.get("FETCH_PAGE_GAP", "1.5"))
+MAX_ATTEMPTS = int(os.environ.get("FETCH_ATTEMPTS", "3"))
+RETRY_BASE = float(os.environ.get("FETCH_RETRY_BASE", "15"))
+RETRY_CAP = float(os.environ.get("FETCH_RETRY_CAP", "60"))
 
 
 def norm_row(raw: list) -> tuple[int, float, float, float, float, float]:
@@ -38,17 +51,57 @@ def norm_row(raw: list) -> tuple[int, float, float, float, float, float]:
     return ts, o, h, l, c, v
 
 
+def _retry_delay(exc: Exception | None, attempt: int) -> float:
+    """优先用 Retry-After 头；否则线性退避（15s、30s…），并封顶。"""
+    headers = getattr(exc, "headers", None)
+    if headers is not None:
+        raw = headers.get("Retry-After")
+        if raw:
+            try:
+                return min(RETRY_CAP, max(1.0, float(raw)))
+            except (TypeError, ValueError):
+                pass
+    return min(RETRY_CAP, RETRY_BASE * (attempt + 1))
+
+
+def _request_json(url: str, tag: str) -> dict:
+    last: Exception | None = None
+    for attempt in range(MAX_ATTEMPTS):
+        req = urllib.request.Request(url, headers=UA)
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            last = exc
+            retryable = exc.code == 429 or 500 <= exc.code < 600
+            if not retryable or attempt >= MAX_ATTEMPTS - 1:
+                raise
+            wait = _retry_delay(exc, attempt)
+            print(f"[warn] {tag} HTTP {exc.code}，等 {wait:.0f}s 重试"
+                  f"（{attempt + 1}/{MAX_ATTEMPTS - 1}）", file=sys.stderr)
+            time.sleep(wait)
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last = exc
+            if attempt >= MAX_ATTEMPTS - 1:
+                raise
+            wait = _retry_delay(None, attempt)
+            print(f"[warn] {tag} 网络异常 {type(exc).__name__}，等 {wait:.0f}s 重试"
+                  f"（{attempt + 1}/{MAX_ATTEMPTS - 1}）", file=sys.stderr)
+            time.sleep(wait)
+    raise RuntimeError(f"{tag} 重试耗尽: {last}")
+
+
 def fetch_entry(entry: dict, limit: int = 1000, pages: int = 2) -> dict[int, tuple]:
     url = API.format(network=entry["network"], pool=entry["pool"], tf=entry.get("timeframe", "hour"))
     out: dict[int, tuple] = {}
     before: int | None = None
-    for _ in range(max(1, int(pages))):
+    for page in range(max(1, int(pages))):
+        if page:
+            time.sleep(PAGE_GAP)
         q = f"aggregate=1&limit={limit}&currency={entry.get('currency', 'usd')}"
         if before is not None:
             q += f"&before_timestamp={before}"
-        req = urllib.request.Request(f"{url}?{q}", headers=UA)
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        data = _request_json(f"{url}?{q}", str(entry.get("id") or "?"))
         lst = data["data"]["attributes"]["ohlcv_list"]
         if not lst:
             break
@@ -108,14 +161,25 @@ def main() -> int:
     if not entries:
         print("real_data.json 没有数据集", file=sys.stderr)
         return 2
-    failed = 0
-    for e in entries:
+    print(f"[start] 手工池 {len(entries)} 个；间隔 {INTERVAL}s、翻页间隔 {PAGE_GAP}s、"
+          f"最多 {MAX_ATTEMPTS} 次尝试")
+    ok = failed = 0
+    failed_ids: list[str] = []
+    for idx, e in enumerate(entries):
+        # 每个池（含第一个）之前都等一个间隔，避免紧接上一阶段消耗后立刻撞 429
+        time.sleep(INTERVAL)
         try:
             update(e)
+            ok += 1
         except Exception as exc:  # noqa: BLE001 — 流水线要把失败显性报出来
             failed += 1
-            print(f"[fail] {e.get('id')}: {type(exc).__name__}: {exc}", file=sys.stderr)
-    return 1 if failed else 0
+            failed_ids.append(str(e.get("id")))
+            print(f"[fail] {idx + 1}/{len(entries)} {e.get('id')}: "
+                  f"{type(exc).__name__}: {exc}", file=sys.stderr)
+    print(f"[done] ok={ok} failed={failed}"
+          + (f" failed_ids={','.join(failed_ids)}" if failed_ids else ""))
+    # 只要有一个固定池没抓成就返回非零，让 Actions 显红，避免停更无声累积
+    return 0 if (ok and not failed) else 1
 
 
 if __name__ == "__main__":
