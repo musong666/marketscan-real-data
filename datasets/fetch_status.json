@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-23T19:01:53Z",
+ "updated_at": "2026-12-23T19:55:01Z",
  "kind": "manual",
  "interval_s": 10.0,
  "budget_s": 900.0,
@@ -14,9 +14,9 @@
    "attempts": 1,
    "http": null,
    "error": null,
-   "bars_added": 682,
-   "total_rows": 682,
-   "last_bar": "2026-12-23T18:00:00Z"
+   "bars_added": 683,
+   "total_rows": 683,
+   "last_bar": "2026-12-23T19:00:00Z"
   },
   {
    "id": "BSC_ETH_F933F8_1H",
@@ -26,8 +26,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 2034,
-   "last_bar": "2026-12-23T18:00:00Z"
+   "total_rows": 2035,
+   "last_bar": "2026-12-23T19:00:00Z"
   },
   {
    "id": "BSC_BTCB_3EAD9C_1H",
@@ -37,8 +37,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 2034,
-   "last_bar": "2026-12-23T18:00:00Z"
+   "total_rows": 2035,
+   "last_bar": "2026-12-23T19:00:00Z"
   },
   {
    "id": "BSC_SKYAI_3FFB10_1H",
@@ -48,8 +48,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1081,
-   "last_bar": "2026-12-23T18:00:00Z"
+   "total_rows": 1082,
+   "last_bar": "2026-12-23T19:00:00Z"
   },
   {
    "id": "BSC_DGAI_8EBD5E_1H",
@@ -59,8 +59,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1081,
-   "last_bar": "2026-12-23T18:00:00Z"
+   "total_rows": 1082,
+   "last_bar": "2026-12-23T19:00:00Z"
   },
   {
    "id": "BSC_QUQ_6B03BF_1H",
@@ -70,8 +70,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 2074,
-   "last_bar": "2026-12-23T18:00:00Z"
+   "total_rows": 2075,
+   "last_bar": "2026-12-23T19:00:00Z"
   },
   {
    "id": "BSC_O_3BD1C4_1H",
@@ -110,8 +110,8 @@
    "id": "BSC_BLUAI_CF9AAD_1H",
    "ok": true,
    "status": "ok",
-   "attempts": 1,
-   "http": null,
+   "attempts": 2,
+   "http": 429,
    "error": null,
    "bars_added": 1000,
    "total_rows": 1066,
@@ -165,12 +165,12 @@
    "id": "BSC_LIGHT_203C0E_1H",
    "ok": true,
    "status": "ok",
-   "attempts": 2,
-   "http": 429,
+   "attempts": 1,
+   "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1069,
-   "last_bar": "2026-12-23T18:00:00Z"
+   "total_rows": 1070,
+   "last_bar": "2026-12-23T19:00:00Z"
   }
  ]
 }
