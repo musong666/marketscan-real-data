@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-28T11:03:05Z",
+ "updated_at": "2026-12-28T11:58:06Z",
  "kind": "manual",
  "interval_s": 10.0,
  "budget_s": 900.0,
@@ -14,9 +14,9 @@
    "attempts": 1,
    "http": null,
    "error": null,
-   "bars_added": 794,
-   "total_rows": 794,
-   "last_bar": "2026-12-28T10:00:00Z"
+   "bars_added": 795,
+   "total_rows": 795,
+   "last_bar": "2026-12-28T11:00:00Z"
   },
   {
    "id": "BSC_ETH_F933F8_1H",
@@ -26,8 +26,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 2146,
-   "last_bar": "2026-12-28T10:00:00Z"
+   "total_rows": 2147,
+   "last_bar": "2026-12-28T11:00:00Z"
   },
   {
    "id": "BSC_BTCB_3EAD9C_1H",
@@ -70,8 +70,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 2186,
-   "last_bar": "2026-12-28T10:00:00Z"
+   "total_rows": 2187,
+   "last_bar": "2026-12-28T11:00:00Z"
   },
   {
    "id": "BSC_O_3BD1C4_1H",
@@ -81,8 +81,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1193,
-   "last_bar": "2026-12-28T10:00:00Z"
+   "total_rows": 1194,
+   "last_bar": "2026-12-28T11:00:00Z"
   },
   {
    "id": "BSC_STAR_0B787C_1H",
