@@ -1,11 +1,13 @@
 {
- "updated_at": "2026-12-28T22:52:50Z",
+ "updated_at": "2026-12-28T23:53:04Z",
  "kind": "manual",
  "interval_s": 10.0,
  "budget_s": 900.0,
- "ok": 15,
- "failed": 0,
- "failed_ids": [],
+ "ok": 14,
+ "failed": 1,
+ "failed_ids": [
+  "BSC_DGAI_8EBD5E_1H"
+ ],
  "results": [
   {
    "id": "MARVIN_BSC_1H",
@@ -14,9 +16,9 @@
    "attempts": 1,
    "http": null,
    "error": null,
-   "bars_added": 806,
-   "total_rows": 806,
-   "last_bar": "2026-12-28T22:00:00Z"
+   "bars_added": 807,
+   "total_rows": 807,
+   "last_bar": "2026-12-28T23:00:00Z"
   },
   {
    "id": "BSC_ETH_F933F8_1H",
@@ -26,8 +28,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 2158,
-   "last_bar": "2026-12-28T22:00:00Z"
+   "total_rows": 2159,
+   "last_bar": "2026-12-28T23:00:00Z"
   },
   {
    "id": "BSC_BTCB_3EAD9C_1H",
@@ -37,8 +39,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 2158,
-   "last_bar": "2026-12-28T22:00:00Z"
+   "total_rows": 2159,
+   "last_bar": "2026-12-28T23:00:00Z"
   },
   {
    "id": "BSC_SKYAI_3FFB10_1H",
@@ -48,52 +50,52 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1205,
-   "last_bar": "2026-12-28T22:00:00Z"
+   "total_rows": 1206,
+   "last_bar": "2026-12-28T23:00:00Z"
   },
   {
    "id": "BSC_DGAI_8EBD5E_1H",
-   "ok": true,
-   "status": "ok",
-   "attempts": 1,
-   "http": null,
-   "error": null,
-   "bars_added": 1000,
-   "total_rows": 1205,
-   "last_bar": "2026-12-28T22:00:00Z"
+   "ok": false,
+   "status": "failed",
+   "attempts": 4,
+   "http": 429,
+   "error": "HTTPError: HTTP Error 429: Too Many Requests",
+   "bars_added": 0,
+   "total_rows": 0,
+   "last_bar": null
   },
   {
    "id": "BSC_QUQ_6B03BF_1H",
    "ok": true,
    "status": "ok",
+   "attempts": 4,
+   "http": 429,
+   "error": null,
+   "bars_added": 1000,
+   "total_rows": 2198,
+   "last_bar": "2026-12-28T23:00:00Z"
+  },
+  {
+   "id": "BSC_O_3BD1C4_1H",
+   "ok": true,
+   "status": "ok",
    "attempts": 1,
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 2197,
-   "last_bar": "2026-12-28T21:00:00Z"
+   "total_rows": 1206,
+   "last_bar": "2026-12-28T23:00:00Z"
   },
   {
-   "id": "BSC_O_3BD1C4_1H",
+   "id": "BSC_STAR_0B787C_1H",
    "ok": true,
    "status": "ok",
    "attempts": 2,
    "http": 429,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1205,
-   "last_bar": "2026-12-28T22:00:00Z"
-  },
-  {
-   "id": "BSC_STAR_0B787C_1H",
-   "ok": true,
-   "status": "ok",
-   "attempts": 1,
-   "http": null,
-   "error": null,
-   "bars_added": 1000,
-   "total_rows": 1197,
-   "last_bar": "2026-12-28T22:00:00Z"
+   "total_rows": 1198,
+   "last_bar": "2026-12-28T23:00:00Z"
   },
   {
    "id": "BSC_HANA_4E8353_1H",
@@ -103,30 +105,30 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1196,
-   "last_bar": "2026-12-28T22:00:00Z"
+   "total_rows": 1197,
+   "last_bar": "2026-12-28T23:00:00Z"
   },
   {
    "id": "BSC_BLUAI_CF9AAD_1H",
-   "ok": true,
-   "status": "ok",
-   "attempts": 2,
-   "http": 429,
-   "error": null,
-   "bars_added": 1000,
-   "total_rows": 1189,
-   "last_bar": "2026-12-28T22:00:00Z"
-  },
-  {
-   "id": "BSC_AKE_12F7DB_1H",
    "ok": true,
    "status": "ok",
    "attempts": 1,
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1189,
-   "last_bar": "2026-12-28T22:00:00Z"
+   "total_rows": 1190,
+   "last_bar": "2026-12-28T23:00:00Z"
+  },
+  {
+   "id": "BSC_AKE_12F7DB_1H",
+   "ok": true,
+   "status": "ok",
+   "attempts": 2,
+   "http": 429,
+   "error": null,
+   "bars_added": 1000,
+   "total_rows": 1190,
+   "last_bar": "2026-12-28T23:00:00Z"
   },
   {
    "id": "BSC_EVAA_A628C1_1H",
@@ -136,30 +138,30 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1189,
-   "last_bar": "2026-12-28T22:00:00Z"
+   "total_rows": 1190,
+   "last_bar": "2026-12-28T23:00:00Z"
   },
   {
    "id": "BSC_DOS_A30E37_1H",
-   "ok": true,
-   "status": "ok",
-   "attempts": 2,
-   "http": 429,
-   "error": null,
-   "bars_added": 1000,
-   "total_rows": 1189,
-   "last_bar": "2026-12-28T22:00:00Z"
-  },
-  {
-   "id": "BSC_QQQB_11EFC7_1H",
    "ok": true,
    "status": "ok",
    "attempts": 1,
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1189,
-   "last_bar": "2026-12-28T22:00:00Z"
+   "total_rows": 1190,
+   "last_bar": "2026-12-28T23:00:00Z"
+  },
+  {
+   "id": "BSC_QQQB_11EFC7_1H",
+   "ok": true,
+   "status": "ok",
+   "attempts": 2,
+   "http": 429,
+   "error": null,
+   "bars_added": 1000,
+   "total_rows": 1190,
+   "last_bar": "2026-12-28T23:00:00Z"
   },
   {
    "id": "BSC_LIGHT_203C0E_1H",
@@ -169,8 +171,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1193,
-   "last_bar": "2026-12-28T22:00:00Z"
+   "total_rows": 1194,
+   "last_bar": "2026-12-28T23:00:00Z"
   }
  ]
 }
