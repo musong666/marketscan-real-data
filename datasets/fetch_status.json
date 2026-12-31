@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-31T02:08:16Z",
+ "updated_at": "2026-12-31T03:01:01Z",
  "kind": "manual",
  "interval_s": 10.0,
  "budget_s": 900.0,
@@ -70,8 +70,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 2244,
-   "last_bar": "2026-12-31T01:00:00Z"
+   "total_rows": 2245,
+   "last_bar": "2026-12-31T02:00:00Z"
   },
   {
    "id": "BSC_O_3BD1C4_1H",
@@ -81,8 +81,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1254,
-   "last_bar": "2026-12-31T01:00:00Z"
+   "total_rows": 1255,
+   "last_bar": "2026-12-31T02:00:00Z"
   },
   {
    "id": "BSC_STAR_0B787C_1H",
@@ -99,8 +99,8 @@
    "id": "BSC_HANA_4E8353_1H",
    "ok": true,
    "status": "ok",
-   "attempts": 3,
-   "http": 429,
+   "attempts": 1,
+   "http": null,
    "error": null,
    "bars_added": 1000,
    "total_rows": 1248,
@@ -110,8 +110,8 @@
    "id": "BSC_BLUAI_CF9AAD_1H",
    "ok": true,
    "status": "ok",
-   "attempts": 1,
-   "http": null,
+   "attempts": 2,
+   "http": 429,
    "error": null,
    "bars_added": 1000,
    "total_rows": 1241,
@@ -121,8 +121,8 @@
    "id": "BSC_AKE_12F7DB_1H",
    "ok": true,
    "status": "ok",
-   "attempts": 2,
-   "http": 429,
+   "attempts": 1,
+   "http": null,
    "error": null,
    "bars_added": 1000,
    "total_rows": 1241,
@@ -136,30 +136,30 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1241,
-   "last_bar": "2026-12-31T02:00:00Z"
+   "total_rows": 1242,
+   "last_bar": "2026-12-31T03:00:00Z"
   },
   {
    "id": "BSC_DOS_A30E37_1H",
-   "ok": true,
-   "status": "ok",
-   "attempts": 1,
-   "http": null,
-   "error": null,
-   "bars_added": 1000,
-   "total_rows": 1241,
-   "last_bar": "2026-12-31T02:00:00Z"
-  },
-  {
-   "id": "BSC_QQQB_11EFC7_1H",
    "ok": true,
    "status": "ok",
    "attempts": 2,
    "http": 429,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1241,
-   "last_bar": "2026-12-31T02:00:00Z"
+   "total_rows": 1242,
+   "last_bar": "2026-12-31T03:00:00Z"
+  },
+  {
+   "id": "BSC_QQQB_11EFC7_1H",
+   "ok": true,
+   "status": "ok",
+   "attempts": 1,
+   "http": null,
+   "error": null,
+   "bars_added": 1000,
+   "total_rows": 1242,
+   "last_bar": "2026-12-31T03:00:00Z"
   },
   {
    "id": "BSC_LIGHT_203C0E_1H",
@@ -169,8 +169,8 @@
    "http": null,
    "error": null,
    "bars_added": 1000,
-   "total_rows": 1245,
-   "last_bar": "2026-12-31T02:00:00Z"
+   "total_rows": 1246,
+   "last_bar": "2026-12-31T03:00:00Z"
   }
  ]
 }
